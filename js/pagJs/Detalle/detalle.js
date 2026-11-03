@@ -44,6 +44,11 @@ const stockMinimoInput = document.getElementById("stockMinimo");
 if (stockMinimoInput) {
   stockMinimoInput.value = r.stock_minimo ?? 0;
 }
+   // 🚦 Criticidad
+const criticidadSelect = document.getElementById("criticidad");
+if (criticidadSelect) {
+  criticidadSelect.value = r.criticidad || "C";
+}
   // ✅ mostrar imagen si existe
   if (r.imagen) {
     // const img = document.getElementById("preview-imagen");
@@ -135,7 +140,8 @@ const camposValidos = [
   "cantidad",
   "unidad",
   "ubicacion",
-  "observacion"
+  "observacion",
+   "criticidad"   // 🚦 nuevo
 ];
 
 camposValidos.forEach(idCampo => {
