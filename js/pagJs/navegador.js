@@ -8,8 +8,7 @@ let rol = "usuario";
 let paginaActual = 1;
 const LIMITE = 20;
 let totalPaginas = 1;
-const LIMITE = 20;
-let totalPaginas = 1;
+
 
 
 
