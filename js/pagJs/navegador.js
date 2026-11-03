@@ -8,6 +8,8 @@ let rol = "usuario";
 let paginaActual = 1;
 const LIMITE = 20;
 let totalPaginas = 1;
+const LIMITE = 20;
+let totalPaginas = 1;
 
 
 
@@ -178,6 +180,7 @@ document.getElementById("buscarPalabras")?.addEventListener("input", aplicarFilt
 // Selects: sin debounce, respuesta inmediata está bien
 document.getElementById("filtroTipo")?.addEventListener("change", aplicarFiltros);
 document.getElementById("filtroUnidad")?.addEventListener("change", aplicarFiltros);
+document.getElementById("filtroCriticidad")?.addEventListener("change", () => aplicarFiltros());
 
 const inputTag = document.getElementById("inputTag");
 const contenedorTags = document.getElementById("contenedorTags");
@@ -250,6 +253,8 @@ document.addEventListener("click", async (e) => {
   formFiltros?.classList.remove("d-none");
 
   tagsActivos = [];
+  const selCrit = document.getElementById("filtroCriticidad");
+  if (selCrit) selCrit.value = "";
   contenedorTags.querySelectorAll(".badge").forEach(t => t.remove());
   console.log(contenedorTags.innerHTML);
 
@@ -271,6 +276,43 @@ const data = await res.json(); // 🔥 FALTABA ESTO
 });
 });
 
+// =========================
+// 🚦 Criticidad de refacciones
+// =========================
+const CRITICIDAD = {
+  A: {
+    etiqueta: "Crítica",
+    clase: "crit-a",
+    icono: "bi-exclamation-octagon-fill",
+    descripcion: "Si falla, detiene la producción o genera pérdidas severas. Requiere mantenimiento predictivo y stock local asegurado."
+  },
+  B: {
+    etiqueta: "Semi-crítica",
+    clase: "crit-b",
+    icono: "bi-exclamation-triangle-fill",
+    descripcion: "Su falla afecta parcialmente la producción; hay holgura para reaccionar antes de parar la planta."
+  },
+  C: {
+    etiqueta: "No crítica",
+    clase: "crit-c",
+    icono: "bi-check-circle-fill",
+    descripcion: "Su falla no impacta de inmediato la producción. Mantenimiento correctivo o stock mínimo."
+  }
+};
+
+function claveCriticidad(valor) {
+  const v = String(valor || "").toUpperCase();
+  return CRITICIDAD[v] ? v : "C";
+}
+
+function badgeCriticidad(valor, compacto = false) {
+  const clave = claveCriticidad(valor);
+  const c = CRITICIDAD[clave];
+  return `
+    <span class="badge-crit ${c.clase}" title="Clase ${clave}: ${c.descripcion}">
+      <i class="bi ${c.icono}"></i> ${compacto ? clave : `Clase ${clave} · ${c.etiqueta}`}
+    </span>`;
+}
 
 function actualizarTitulo() {
   const titulo = document.getElementById("tituloRefacciones");
@@ -399,7 +441,8 @@ if (rol !== "admin") {
     const card = document.createElement("div");
 
     if (vistaActual === "cards") {
-      card.className = "ref-card";
+      card.className = `ref-card borde-${claveCriticidad(r.criticidad).toLowerCase()}`;
+      //card.className = "ref-card";
   // console.log("TAGS:", r.tags);
         card.innerHTML = `
           <div class="ref-img">
@@ -431,6 +474,7 @@ if (rol !== "admin") {
 
               <div class="ref-body">
                 <h3 class="ref-title">${r.nombreprod}</h3>
+                ${badgeCriticidad(r.criticidad)}
                 <div class="ref-modelo">Modelo: <strong>${r.modelo || '-'}</strong></div>
                 <div class="ref-cantidad">Cantidad: <strong>${r.cantidad} ${r.unidad || ''}</strong></div>
                 <div class="ref-tags">
@@ -451,6 +495,7 @@ if (rol !== "admin") {
                 card.className = "ref-lista-item";
                 card.innerHTML = `
                 <div class="lista-nombre">${r.nombreprod}</div>
+                <div class="lista-crit">${badgeCriticidad(r.criticidad, true)}</div>
               <div class="lista-ref">${r.refinterna || '-'}</div>
               <div class="lista-tags">
             ${(tags || []).map(tag => `
@@ -1198,6 +1243,7 @@ async function aplicarFiltros(pagina = 1) {
     const modelo = document.getElementById("buscarModelo")?.value.toLowerCase().trim() || "";
     const tipo = document.getElementById("filtroTipo")?.value || "";
     const unidad = document.getElementById("filtroUnidad")?.value || "";
+    const criticidad = document.getElementById("filtroCriticidad")?.value || "";   // 🔥 nuevo
     const palabrasActivas = tagsActivos.map(t => t.toLowerCase());
 
     // =========================
@@ -1206,7 +1252,7 @@ async function aplicarFiltros(pagina = 1) {
     if (modoGlobal) {
         try {
             const params = new URLSearchParams({
-                tit, ref, modelo, tipo, unidad,
+                tit, ref, modelo, tipo, unidad, criticidad,
                 palabras: palabrasActivas.join(" "),
                 pagina: String(pagina)
             });
@@ -1244,9 +1290,14 @@ async function aplicarFiltros(pagina = 1) {
         const palabrasRegistro = String(r.palclave || "").toLowerCase().split(",").map(p => p.trim());
         const coincidePalabras = palabrasActivas.length === 0 ||
             palabrasActivas.every(tag => palabrasRegistro.some(pal => pal.includes(tag)));
+        
+               const coincideCriticidad = !criticidad || claveCriticidad(r.criticidad) === criticidad;  // 🔥 nuevo
 
-        return coincideTitulo && coincideRef && coincideModelo && coincideTipo && coincideUnidad && coincidePalabras;
+        return coincideTitulo && coincideRef && coincideModelo && coincideTipo
+            && coincideUnidad && coincidePalabras && coincideCriticidad;   // 🔥
     });
+
+    filtrados.sort((a, b) => claveCriticidad(a.criticidad).localeCompare(claveCriticidad(b.criticidad)));  // 🔥 A → B → C
 
     actualizarSelectsDesdeResultados(filtrados);
     mostrarResultados(filtrados);
@@ -1278,7 +1329,7 @@ function renderPaginaDirecta(datos) {
         const card = document.createElement("div");
 
         if (vistaActual === "cards") {
-            card.className = "ref-card";
+            card.className = `ref-card borde-${claveCriticidad(r.criticidad).toLowerCase()}`;
             card.innerHTML = `
                 <div class="ref-img">
                     <img src="${r.imagen || 'assets/img/no-image.jpg'}" alt="${r.nombreprod}"
@@ -1302,6 +1353,7 @@ function renderPaginaDirecta(datos) {
                 </div>
                 <div class="ref-body">
                     <h3 class="ref-title">${r.nombreprod}</h3>
+                     ${badgeCriticidad(r.criticidad)}
                     <div class="ref-modelo">Modelo: <strong>${r.modelo || '-'}</strong></div>
                     <div class="ref-cantidad">Cantidad: <strong>${r.cantidad} ${r.unidad || ''}</strong></div>
                     <div class="ref-tags">${(tags || []).map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
@@ -1318,6 +1370,7 @@ function renderPaginaDirecta(datos) {
             card.className = "ref-lista-item";
             card.innerHTML = `
                 <div class="lista-nombre">${r.nombreprod}</div>
+                <div class="lista-crit">${badgeCriticidad(r.criticidad, true)}</div>
                 <div class="lista-ref">${r.refinterna || '-'}</div>
                 <div class="lista-tags">${(tags || []).map(tag => `<span class="tag small">${tag}</span>`).join("")}</div>
                 <div class="lista-ubicacion btn-mapa" data-ubicacion="${r.ubicacion || ''}" style="cursor:pointer">
