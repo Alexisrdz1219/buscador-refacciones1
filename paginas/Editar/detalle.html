@@ -37,24 +37,23 @@
             <label class="form-label">Referencia Interna</label>
             <input type="text" id="refinterna" class="form-control" required disabled>
           </div>
-          <div class="col-md-6">
-            <label class="form-label">Categoría</label>
-            <select id="categoriaprin" class="form-select"></select>
-          </div>
-        </div>
+              <div class="col-md-6">
+      <label class="form-label">Categoría</label>
+      <select id="categoriaprin" class="form-select"></select>
+    </div>
 
-        
-        <div class="section-title">Clasificación maquinaria</div>
-        <div class="row g-3 mb-4">
-          <div class="col-md-4">
-            <label class="form-label">Máquina</label>
-            <select id="maquinamod" class="form-select"></select>
-          </div>
-          
-        </div>
+    <!-- 🚦 CRITICIDAD -->
+    <div class="col-12">
+      <label for="criticidad" class="form-label">Criticidad</label>
+      <select id="criticidad" class="form-select">
+        <option value="A">Clase A · Crítica — detiene la producción</option>
+        <option value="B">Clase B · Semi-crítica — afecta parcialmente</option>
+        <option value="C" selected>Clase C · No crítica — sin impacto inmediato</option>
+      </select>
+    </div>
+  </div>
 
-       
-        <div class="section-title">Especificaciones</div>
+  <div class="section-title">Especificaciones</div>
         <label for="criticidad" class="form-label fw-semibold">Criticidad</label>
 <select id="criticidad" class="form-select">
   <option value="A">Clase A · Crítica — detiene la producción</option>
