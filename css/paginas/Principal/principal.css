@@ -554,25 +554,7 @@
   font-weight: bold;
   color: #0f172a;
 }
-.badge-crit {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: .75rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 999px;
-  margin: 4px 0;
-  cursor: help;
-  width: fit-content;
-}
-.crit-a { background: #fde2e2; color: #b91c1c; border: 1px solid #f5a3a3; }
-.crit-b { background: #fef3c7; color: #a16207; border: 1px solid #f6d27a; }
-.crit-c { background: #e6f4ea; color: #15803d; border: 1px solid #a7d8b5; }
 
-.ref-card.borde-a { border-left: 5px solid #dc2626; }
-.ref-card.borde-b { border-left: 5px solid #eab308; }
-.ref-card.borde-c { border-left: 5px solid #22c55e; }
 /* COMPACTA */
 .stat-card .card-body {
   padding: 18px 10px;
